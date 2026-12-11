@@ -8,7 +8,7 @@ import SwiftUI
 struct ActivityView: View {
     @Environment(\.feedsClient) var client
     let activityData: ActivityData
-    let feedId: FeedId
+    let feed: Feed
     @State private var showsComments = false
     
     var imageURLs: [URL] {
@@ -51,7 +51,7 @@ struct ActivityView: View {
                 ) {
                     Task {
                         do {
-                            let activity = client.activity(for: activityData.id, in: feedId)
+                            let activity = client.activity(for: activityData.id, in: feed.feed)
                             if activityData.ownReactions.isEmpty {
                                 try await activity.addReaction(request: .init(type: "heart"))
                             } else {
@@ -64,7 +64,7 @@ struct ActivityView: View {
                 }
                 .foregroundStyle(activityData.ownReactions.isEmpty ? .secondary : Color.red)
                 if let currentFeed = activityData.currentFeed, currentFeed.feed != FeedId(group: "user", id: client.user.id) {
-                    ToggleFollowButton(feedData: currentFeed)
+                    ToggleFollowButton(feedData: currentFeed, displayedFeed: feed)
                 }
             }
             .foregroundStyle(.secondary)
@@ -75,7 +75,7 @@ struct ActivityView: View {
             CommentListView(
                 activity: client.activity(
                     for: activityData.id,
-                    in: feedId
+                    in: feed.feed
                 ),
                 commentList: client.activityCommentList(
                     for: .init(
