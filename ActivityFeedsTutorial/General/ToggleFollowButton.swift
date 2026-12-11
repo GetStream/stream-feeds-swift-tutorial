@@ -8,11 +8,10 @@ import SwiftUI
 struct ToggleFollowButton: View {
     @Environment(\.feedsClient) var client
     let feedData: FeedData
-    @State private var isFollowing: Bool
+    let displayedFeed: Feed
     
-    init(feedData: FeedData) {
-        self.feedData = feedData
-        self.isFollowing = feedData.ownFollows?.count ?? 0 > 0
+    var isFollowing: Bool {
+        !(feedData.ownFollows ?? []).isEmpty
     }
     
     var body: some View {
@@ -25,7 +24,8 @@ struct ToggleFollowButton: View {
                     } else {
                         try await ownTimeline.follow(feedData.feed)
                     }
-                    isFollowing.toggle()
+                    // Reload the list, so every activity from this feed shows the new follow state
+                    try await displayedFeed.getOrCreate()
                 } catch {
                     log.error("Failed to toggle following", error: error)
                 }
